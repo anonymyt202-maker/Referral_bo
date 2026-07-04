@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  background: radial-gradient(circle at 20% 0%, #0c2a20 0%, #050b0a 55%);
+  min-height: 100vh;
+  color: #e6fff5;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+.card {
+  @apply bg-panel/70 border border-border rounded-xl2 backdrop-blur-md shadow-glow;
+}
+
+.btn-primary {
+  @apply bg-gradient-to-r from-neon to-neonBlue text-black font-semibold rounded-full py-3 px-6 shadow-glow hover:opacity-90 transition;
+}
+
+.input-neon {
+  @apply w-full bg-panel2/80 border border-border rounded-xl px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-neon transition;
+}
+
+.sidebar-link {
+  @apply flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-panel2 hover:text-neon transition cursor-pointer;
+}
+
+.sidebar-link.active {
+  @apply bg-panel2 text-neon border border-border shadow-glow;
+}
