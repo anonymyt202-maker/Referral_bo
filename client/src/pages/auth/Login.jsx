@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
+import PasswordInput from '../../components/PasswordInput.jsx';
 
 const ROLE_HOME = {
   admin: '/admin',
@@ -50,13 +51,8 @@ export default function Login() {
             onChange={(e) => setLoginValue(e.target.value)}
             autoFocus
           />
-          <input
-            className="input-neon"
-            placeholder="Parol"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
+
+          <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} />
 
           {error && (
             <div className="text-red-400 text-sm bg-red-900/20 border border-red-800 rounded-lg px-3 py-2">

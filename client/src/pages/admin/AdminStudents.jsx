@@ -6,6 +6,7 @@ export default function AdminStudents() {
   const [groups, setGroups] = useState([]);
   const [editing, setEditing] = useState(null);
   const [draft, setDraft] = useState({});
+  const [search, setSearch] = useState('');
 
   async function load() {
     const [s, g] = await Promise.all([api.get('/students'), api.get('/groups')]);
@@ -14,6 +15,17 @@ export default function AdminStudents() {
   }
 
   useEffect(() => { load(); }, []);
+
+  const filtered = students.filter((s) => {
+    const q = search.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      s.full_name?.toLowerCase().includes(q) ||
+      s.login?.toLowerCase().includes(q) ||
+      s.phone?.toLowerCase().includes(q) ||
+      s.group_name?.toLowerCase().includes(q)
+    );
+  });
 
   function startEdit(s) {
     setEditing(s.id);
@@ -34,9 +46,16 @@ export default function AdminStudents() {
     <div className="space-y-6">
       <h1 className="text-2xl font-bold text-white">O'quvchilar</h1>
 
+      <input
+        className="input-neon"
+        placeholder="🔍 Ism, login, telefon yoki guruh bo'yicha qidirish..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
+
       {/* MOBIL: card ko'rinishi */}
       <div className="md:hidden space-y-3">
-        {students.map((s) => (
+        {filtered.map((s) => (
           <div key={s.id} className="card p-4 space-y-3">
             <div>
               <div className="text-white font-semibold">{s.full_name}</div>
@@ -104,7 +123,11 @@ export default function AdminStudents() {
             )}
           </div>
         ))}
-        {!students.length && <div className="text-gray-500 text-sm">Hozircha o'quvchi yo'q</div>}
+        {!filtered.length && (
+          <div className="text-gray-500 text-sm">
+            {search ? 'Qidiruv bo\'yicha hech narsa topilmadi' : 'Hozircha o\'quvchi yo\'q'}
+          </div>
+        )}
       </div>
 
       {/* DESKTOP: jadval ko'rinishi */}
@@ -122,7 +145,7 @@ export default function AdminStudents() {
             </tr>
           </thead>
           <tbody>
-            {students.map((s) => (
+            {filtered.map((s) => (
               <tr key={s.id} className="border-b border-border/40">
                 <td className="py-2 pr-4 text-white">{s.full_name}</td>
                 <td className="py-2 pr-4 text-gray-400">{s.login}</td>
@@ -173,7 +196,11 @@ export default function AdminStudents() {
             ))}
           </tbody>
         </table>
-        {!students.length && <div className="text-gray-500 text-sm mt-2">Hozircha o'quvchi yo'q</div>}
+        {!filtered.length && (
+          <div className="text-gray-500 text-sm mt-2">
+            {search ? 'Qidiruv bo\'yicha hech narsa topilmadi' : 'Hozircha o\'quvchi yo\'q'}
+          </div>
+        )}
       </div>
     </div>
   );
