@@ -16,13 +16,23 @@ grand-school/
 
 ## 2) Environment o'zgaruvchilari (Railway → Variables)
 
+**MUHIM: Barchasi bitta Railway loyihasi (bitta environment) ichida bo'ladi.**
+Railway'da "MySQL" plugin qo'shsang, u alohida environment emas — xuddi shu
+loyiha ichida qo'shimcha service sifatida qo'shiladi va o'zi avtomatik ravishda
+quyidagi variable'larni beradi:
+
 ```
-PORT=5000
-DB_HOST=...
-DB_PORT=3306
-DB_USER=...
-DB_PASSWORD=...
-DB_NAME=grand_school
+MYSQLHOST, MYSQLPORT, MYSQLUSER, MYSQLPASSWORD, MYSQLDATABASE
+```
+
+Kod shu nomlarni **avtomatik o'zi topib ishlatadi** (`server/src/config/db.js`),
+hech narsa qo'lda o'zgartirish shart emas. Agar Railway MySQL o'rniga
+`MYSQL_URL` yoki `DATABASE_URL` (to'liq connection string) bersa, ular ham
+avtomatik qo'llab-quvvatlanadi.
+
+Backend service uchun qo'shimcha kiritishing kerak bo'lgan variable'lar:
+
+```
 JWT_SECRET=uzun-tasodifiy-maxfiy-kalit
 BOT_TOKEN=BotFather'dan olingan token
 WEBAPP_URL=https://sizning-domen.up.railway.app
@@ -31,10 +41,7 @@ SEED_ADMIN_PASSWORD=admin123
 TZ=Asia/Tashkent
 ```
 
-MySQL uchun Railway'da "MySQL" plugin qo'shing — u avtomatik
-`MYSQLHOST`, `MYSQLPORT`, `MYSQLUSER`, `MYSQLPASSWORD`, `MYSQLDATABASE`
-beradi. Shularni yuqoridagi `DB_*` nomlariga moslab qo'ying yoki
-`server/src/config/db.js` faylida shu nomlarga o'zgartiring.
+`PORT` ni odatda Railway o'zi avtomatik beradi — qo'lda kiritish shart emas.
 
 ## 3) GitHub push qadamlari
 
@@ -51,21 +58,23 @@ git push -u origin main
 ## 4) Railway deployment qadamlari
 
 1. Railway'da **New Project → Deploy from GitHub repo** tanlang, shu repo'ni bog'lang.
-2. **+ New → Database → MySQL** qo'shing.
-3. Asosiy service'ga yuqoridagi environment variable'larni kiriting
-   (MySQL ma'lumotlarini plugin bergan qiymatlar bilan to'ldiring).
-4. Birinchi deploydan keyin, Railway shell (yoki lokal, `.env` bilan) orqali
-   migratsiya + seed ishga tushiring:
-   ```bash
-   npm run install:all
-   npm run seed
-   ```
-   Bu jadvallarni yaratadi va admin foydalanuvchi yaratadi
-   (`SEED_ADMIN_LOGIN` / `SEED_ADMIN_PASSWORD`).
+2. Xuddi shu loyiha ichida **+ New → Database → MySQL** qo'shing
+   (bu alohida environment emas — bitta loyiha ichidagi qo'shimcha service).
+   Backend service'ning Variables bo'limida MySQL o'zgaruvchilarini
+   **Reference** orqali ulang (masalan `${{MySQL.MYSQLHOST}}` va h.k.),
+   yoki Railway ba'zida buni avtomatik taklif qiladi.
+3. Backend service'ga qolgan environment variable'larni kiriting
+   (`JWT_SECRET`, `BOT_TOKEN`, `WEBAPP_URL`, va h.k. — yuqoridagi ro'yxatga qarang).
+4. Deploy qiling. **Jadvallar va admin foydalanuvchi avtomatik yaratiladi** —
+   server ishga tushganda o'zi tekshirib, yo'q bo'lsa yaratadi
+   (`server/src/utils/autoMigrate.js`). Qo'lda `npm run seed` ishga
+   tushirish shart emas.
 5. Railway avtomatik domen beradi (masalan `grand-school.up.railway.app`).
    Shu domenni `WEBAPP_URL` ga yozing va qayta deploy qiling.
 6. @BotFather'da botingizga **Menu Button** yoki `/setmenubutton` orqali
    shu WEBAPP_URL'ni bog'lang (ixtiyoriy, chunki bot ichida ham webApp tugma yuboriladi).
+7. Deploy loglarida `[auto-migrate] Admin yaratildi -> login: admin / parol: admin123`
+   qatorini ko'rasan — shu login/parol bilan birinchi marta kirasan.
 
 ## 5) Ishga tushirish (lokal test uchun)
 
