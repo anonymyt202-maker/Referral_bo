@@ -10,8 +10,8 @@ async function checkStudentAccess(req, res, next) {
 
   if (role === 'teacher') {
     const [rows] = await db.query(
-      `SELECT 1 FROM students s JOIN groups g ON g.id = s.group_id
-       WHERE s.id = ? AND g.teacher_id = ?`, [studentId, userId]
+      'SELECT 1 FROM students s JOIN `groups` g ON g.id = s.group_id WHERE s.id = ? AND g.teacher_id = ?',
+      [studentId, userId]
     );
     if (rows.length) return next();
     return res.status(403).json({ error: 'Bu o\'quvchi sizga biriktirilmagan' });

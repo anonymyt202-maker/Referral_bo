@@ -4,15 +4,25 @@ const path = require('path');
 const bcrypt = require('bcryptjs');
 const mysql = require('mysql2/promise');
 
-async function run() {
-  const connection = await mysql.createConnection({
-    host: process.env.DB_HOST,
-    port: process.env.DB_PORT || 3306,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
+function buildConnectionConfig() {
+  const connectionString = process.env.MYSQL_URL || process.env.DATABASE_URL;
+  if (connectionString) return connectionString;
+
+  return {
+    host: process.env.MYSQLHOST || process.env.DB_HOST || 'localhost',
+    port: process.env.MYSQLPORT || process.env.DB_PORT || 3306,
+    user: process.env.MYSQLUSER || process.env.DB_USER || 'root',
+    password: process.env.MYSQLPASSWORD || process.env.DB_PASSWORD || '',
+    database: process.env.MYSQLDATABASE || process.env.DB_NAME || 'railway',
     multipleStatements: true
-  });
+  };
+}
+
+async function run() {
+  const config = buildConnectionConfig();
+  const connection = typeof config === 'string'
+    ? await mysql.createConnection(config)
+    : await mysql.createConnection({ ...config, multipleStatements: true });
 
   console.log('[seed] Migratsiya ishga tushmoqda...');
   const sql = fs.readFileSync(path.join(__dirname, '../migrations/001_init.sql'), 'utf8');

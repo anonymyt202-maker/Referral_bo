@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS subjects (
   name VARCHAR(100) NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS groups (
+CREATE TABLE IF NOT EXISTS `groups` (
   id INT PRIMARY KEY AUTO_INCREMENT,
   name VARCHAR(100) NOT NULL,
   subject_id INT NULL,
@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS students (
   payment_due_day INT DEFAULT 10,
   rating_points INT DEFAULT 0,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-  FOREIGN KEY (group_id) REFERENCES groups(id) ON DELETE SET NULL
+  FOREIGN KEY (group_id) REFERENCES `groups`(id) ON DELETE SET NULL
 );
 
 CREATE TABLE IF NOT EXISTS parent_student (
@@ -63,7 +63,7 @@ CREATE TABLE IF NOT EXISTS attendance (
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY unique_attendance (student_id, date),
   FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE,
-  FOREIGN KEY (group_id) REFERENCES groups(id) ON DELETE CASCADE
+  FOREIGN KEY (group_id) REFERENCES `groups`(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS points_history (
@@ -84,7 +84,7 @@ CREATE TABLE IF NOT EXISTS homework (
   due_date DATE,
   created_by INT NULL,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (group_id) REFERENCES groups(id) ON DELETE CASCADE
+  FOREIGN KEY (group_id) REFERENCES `groups`(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS homework_submissions (
@@ -104,7 +104,7 @@ CREATE TABLE IF NOT EXISTS exams (
   title VARCHAR(255),
   exam_date DATE,
   max_score INT DEFAULT 100,
-  FOREIGN KEY (group_id) REFERENCES groups(id) ON DELETE CASCADE
+  FOREIGN KEY (group_id) REFERENCES `groups`(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS exam_results (
@@ -166,7 +166,7 @@ CREATE TABLE IF NOT EXISTS materials (
   file_url VARCHAR(500),
   uploaded_by INT NULL,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (group_id) REFERENCES groups(id) ON DELETE CASCADE
+  FOREIGN KEY (group_id) REFERENCES `groups`(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS notifications (

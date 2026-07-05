@@ -1,28 +1,28 @@
 const db = require('../config/db');
 
 async function createGroup({ name, subject_id, teacher_id }) {
-  const [result] = await db.query('INSERT INTO groups (name, subject_id, teacher_id) VALUES (?, ?, ?)', [name, subject_id || null, teacher_id || null]);
+  const [result] = await db.query('INSERT INTO `groups` (name, subject_id, teacher_id) VALUES (?, ?, ?)', [name, subject_id || null, teacher_id || null]);
   return result.insertId;
 }
 
 async function listAll() {
   const [rows] = await db.query(
-    `SELECT g.*, s.name AS subject_name, u.full_name AS teacher_name
-     FROM groups g
-     LEFT JOIN subjects s ON s.id = g.subject_id
-     LEFT JOIN users u ON u.id = g.teacher_id
-     ORDER BY g.created_at DESC`
+    'SELECT g.*, s.name AS subject_name, u.full_name AS teacher_name ' +
+    'FROM `groups` g ' +
+    'LEFT JOIN subjects s ON s.id = g.subject_id ' +
+    'LEFT JOIN users u ON u.id = g.teacher_id ' +
+    'ORDER BY g.created_at DESC'
   );
   return rows;
 }
 
 async function listByTeacher(teacher_id) {
-  const [rows] = await db.query('SELECT * FROM groups WHERE teacher_id = ?', [teacher_id]);
+  const [rows] = await db.query('SELECT * FROM `groups` WHERE teacher_id = ?', [teacher_id]);
   return rows;
 }
 
 async function findById(id) {
-  const [rows] = await db.query('SELECT * FROM groups WHERE id = ?', [id]);
+  const [rows] = await db.query('SELECT * FROM `groups` WHERE id = ?', [id]);
   return rows[0];
 }
 
@@ -31,11 +31,11 @@ async function updateGroup(id, fields) {
   if (!keys.length) return;
   const setClause = keys.map(k => `${k} = ?`).join(', ');
   const values = keys.map(k => fields[k]);
-  await db.query(`UPDATE groups SET ${setClause} WHERE id = ?`, [...values, id]);
+  await db.query('UPDATE `groups` SET ' + setClause + ' WHERE id = ?', [...values, id]);
 }
 
 async function deleteGroup(id) {
-  await db.query('DELETE FROM groups WHERE id = ?', [id]);
+  await db.query('DELETE FROM `groups` WHERE id = ?', [id]);
 }
 
 // Subjects

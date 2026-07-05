@@ -15,22 +15,22 @@ async function findByUserId(user_id) {
 
 async function findById(id) {
   const [rows] = await db.query(
-    `SELECT s.*, u.full_name, u.login, u.phone, g.name AS group_name
-     FROM students s
-     JOIN users u ON u.id = s.user_id
-     LEFT JOIN groups g ON g.id = s.group_id
-     WHERE s.id = ?`, [id]
+    'SELECT s.*, u.full_name, u.login, u.phone, g.name AS group_name ' +
+    'FROM students s ' +
+    'JOIN users u ON u.id = s.user_id ' +
+    'LEFT JOIN `groups` g ON g.id = s.group_id ' +
+    'WHERE s.id = ?', [id]
   );
   return rows[0];
 }
 
 async function listAll() {
   const [rows] = await db.query(
-    `SELECT s.*, u.full_name, u.login, u.phone, u.is_active, g.name AS group_name
-     FROM students s
-     JOIN users u ON u.id = s.user_id
-     LEFT JOIN groups g ON g.id = s.group_id
-     ORDER BY u.full_name`
+    'SELECT s.*, u.full_name, u.login, u.phone, u.is_active, g.name AS group_name ' +
+    'FROM students s ' +
+    'JOIN users u ON u.id = s.user_id ' +
+    'LEFT JOIN `groups` g ON g.id = s.group_id ' +
+    'ORDER BY u.full_name'
   );
   return rows;
 }
@@ -46,11 +46,11 @@ async function listByGroup(group_id) {
 
 async function listByTeacher(teacher_id) {
   const [rows] = await db.query(
-    `SELECT DISTINCT s.*, u.full_name, u.login, u.phone, g.name AS group_name, g.id AS group_id
-     FROM students s
-     JOIN users u ON u.id = s.user_id
-     JOIN groups g ON g.id = s.group_id
-     WHERE g.teacher_id = ?`, [teacher_id]
+    'SELECT DISTINCT s.*, u.full_name, u.login, u.phone, g.name AS group_name, g.id AS group_id ' +
+    'FROM students s ' +
+    'JOIN users u ON u.id = s.user_id ' +
+    'JOIN `groups` g ON g.id = s.group_id ' +
+    'WHERE g.teacher_id = ?', [teacher_id]
   );
   return rows;
 }
