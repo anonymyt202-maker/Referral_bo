@@ -5,6 +5,7 @@ export default function AdminStudents() {
   const [students, setStudents] = useState([]);
   const [groups, setGroups] = useState([]);
   const [editing, setEditing] = useState(null);
+  const [draft, setDraft] = useState({});
 
   async function load() {
     const [s, g] = await Promise.all([api.get('/students'), api.get('/groups')]);
@@ -14,8 +15,17 @@ export default function AdminStudents() {
 
   useEffect(() => { load(); }, []);
 
-  async function handleSave(id, fields) {
-    await api.put(`/students/${id}`, fields);
+  function startEdit(s) {
+    setEditing(s.id);
+    setDraft({
+      group_id: s.group_id || '',
+      monthly_fee: s.monthly_fee,
+      payment_due_day: s.payment_due_day
+    });
+  }
+
+  async function handleSave(id) {
+    await api.put(`/students/${id}`, draft);
     setEditing(null);
     load();
   }
@@ -24,7 +34,81 @@ export default function AdminStudents() {
     <div className="space-y-6">
       <h1 className="text-2xl font-bold text-white">O'quvchilar</h1>
 
-      <div className="card p-5 overflow-x-auto">
+      {/* MOBIL: card ko'rinishi */}
+      <div className="md:hidden space-y-3">
+        {students.map((s) => (
+          <div key={s.id} className="card p-4 space-y-3">
+            <div>
+              <div className="text-white font-semibold">{s.full_name}</div>
+              <div className="text-gray-500 text-xs">{s.login}</div>
+            </div>
+
+            {editing === s.id ? (
+              <div className="space-y-2">
+                <div>
+                  <label className="text-gray-500 text-xs block mb-1">Guruh</label>
+                  <select
+                    value={draft.group_id}
+                    onChange={(e) => setDraft({ ...draft, group_id: e.target.value })}
+                    className="input-neon"
+                  >
+                    <option value="">—</option>
+                    {groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="text-gray-500 text-xs block mb-1">Oylik to'lov (so'm)</label>
+                  <input
+                    type="number"
+                    value={draft.monthly_fee}
+                    onChange={(e) => setDraft({ ...draft, monthly_fee: e.target.value })}
+                    className="input-neon"
+                  />
+                </div>
+                <div>
+                  <label className="text-gray-500 text-xs block mb-1">To'lov kuni (1-31)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="31"
+                    value={draft.payment_due_day}
+                    onChange={(e) => setDraft({ ...draft, payment_due_day: e.target.value })}
+                    className="input-neon"
+                  />
+                </div>
+                <div className="flex gap-2 pt-1">
+                  <button onClick={() => setEditing(null)} className="flex-1 border border-border rounded-full py-2 text-gray-300 text-sm">Bekor qilish</button>
+                  <button onClick={() => handleSave(s.id)} className="btn-primary flex-1 !py-2 text-sm">Saqlash</button>
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-2 text-sm">
+                <div>
+                  <div className="text-gray-500 text-xs">Guruh</div>
+                  <div className="text-white">{s.group_name || '—'}</div>
+                </div>
+                <div>
+                  <div className="text-gray-500 text-xs">Ball</div>
+                  <div className="text-neon">{s.rating_points}</div>
+                </div>
+                <div>
+                  <div className="text-gray-500 text-xs">Oylik to'lov</div>
+                  <div className="text-white">{Number(s.monthly_fee).toLocaleString()} so'm</div>
+                </div>
+                <div>
+                  <div className="text-gray-500 text-xs">To'lov kuni</div>
+                  <div className="text-white">{s.payment_due_day}</div>
+                </div>
+                <button onClick={() => startEdit(s)} className="col-span-2 text-neonBlue text-xs text-left mt-1">✏️ Tahrirlash</button>
+              </div>
+            )}
+          </div>
+        ))}
+        {!students.length && <div className="text-gray-500 text-sm">Hozircha o'quvchi yo'q</div>}
+      </div>
+
+      {/* DESKTOP: jadval ko'rinishi */}
+      <div className="card p-5 overflow-x-auto hidden md:block">
         <table className="w-full text-sm">
           <thead>
             <tr className="text-gray-400 text-left border-b border-border">
@@ -45,8 +129,8 @@ export default function AdminStudents() {
                 <td className="py-2 pr-4">
                   {editing === s.id ? (
                     <select
-                      defaultValue={s.group_id || ''}
-                      onChange={(e) => (s._group_id = e.target.value)}
+                      value={draft.group_id}
+                      onChange={(e) => setDraft({ ...draft, group_id: e.target.value })}
                       className="input-neon !py-1"
                     >
                       <option value="">—</option>
@@ -56,33 +140,40 @@ export default function AdminStudents() {
                 </td>
                 <td className="py-2 pr-4">
                   {editing === s.id ? (
-                    <input defaultValue={s.monthly_fee} onChange={(e) => (s._fee = e.target.value)} className="input-neon !py-1 w-24" />
+                    <input
+                      type="number"
+                      value={draft.monthly_fee}
+                      onChange={(e) => setDraft({ ...draft, monthly_fee: e.target.value })}
+                      className="input-neon !py-1 w-24"
+                    />
                   ) : `${Number(s.monthly_fee).toLocaleString()} so'm`}
                 </td>
                 <td className="py-2 pr-4">
                   {editing === s.id ? (
-                    <input defaultValue={s.payment_due_day} onChange={(e) => (s._day = e.target.value)} className="input-neon !py-1 w-16" />
+                    <input
+                      type="number"
+                      value={draft.payment_due_day}
+                      onChange={(e) => setDraft({ ...draft, payment_due_day: e.target.value })}
+                      className="input-neon !py-1 w-16"
+                    />
                   ) : s.payment_due_day}
                 </td>
                 <td className="py-2 pr-4 text-neon">{s.rating_points}</td>
                 <td className="py-2 pr-4">
                   {editing === s.id ? (
-                    <button
-                      onClick={() => handleSave(s.id, {
-                        group_id: s._group_id ?? s.group_id,
-                        monthly_fee: s._fee ?? s.monthly_fee,
-                        payment_due_day: s._day ?? s.payment_due_day
-                      })}
-                      className="text-neon text-xs"
-                    >Saqlash</button>
+                    <div className="flex gap-2">
+                      <button onClick={() => handleSave(s.id)} className="text-neon text-xs">Saqlash</button>
+                      <button onClick={() => setEditing(null)} className="text-gray-400 text-xs">Bekor</button>
+                    </div>
                   ) : (
-                    <button onClick={() => setEditing(s.id)} className="text-neonBlue text-xs">Tahrirlash</button>
+                    <button onClick={() => startEdit(s)} className="text-neonBlue text-xs">Tahrirlash</button>
                   )}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
+        {!students.length && <div className="text-gray-500 text-sm mt-2">Hozircha o'quvchi yo'q</div>}
       </div>
     </div>
   );
